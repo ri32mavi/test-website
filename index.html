@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Klassenablage</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Materialien und Lernaufgaben</p>
+        <h1>Klassenablage</h1>
+      </div>
+      <button class="primary-button" id="newTaskButton" type="button">Neue Aufgabe</button>
+    </header>
+
+    <main class="layout">
+      <aside class="class-panel" aria-label="Klassenauswahl">
+        <div class="panel-heading">
+          <h2>Klassen</h2>
+          <span id="classCount">20</span>
+        </div>
+        <nav class="class-list" id="classList"></nav>
+      </aside>
+
+      <section class="workspace">
+        <div class="workspace-header">
+          <div>
+            <p class="eyebrow">Ausgewählte Klasse</p>
+            <h2 id="activeClassTitle">5A</h2>
+          </div>
+          <div class="toolbar" role="group" aria-label="Ansicht wechseln">
+            <button class="tool-button active" type="button" data-filter="all">Alle</button>
+            <button class="tool-button" type="button" data-filter="worksheet">Arbeitsblätter</button>
+            <button class="tool-button" type="button" data-filter="task">Lernaufgaben</button>
+          </div>
+        </div>
+
+        <section class="upload-box" aria-labelledby="uploadTitle">
+          <div>
+            <h3 id="uploadTitle">Material ablegen</h3>
+            <p>Dateien werden in diesem Prototyp nur im Browser vorgemerkt.</p>
+          </div>
+          <label class="upload-button">
+            Datei auswählen
+            <input id="fileInput" type="file" multiple>
+          </label>
+        </section>
+
+        <section class="quick-entry" aria-labelledby="quickEntryTitle">
+          <h3 id="quickEntryTitle">Schnelle Lernaufgabe</h3>
+          <form id="taskForm">
+            <input id="taskTitle" type="text" placeholder="Titel, z. B. Brüche üben" required>
+            <select id="taskType" aria-label="Art der Ablage">
+              <option value="task">Lernaufgabe</option>
+              <option value="worksheet">Arbeitsblatt</option>
+              <option value="link">Link</option>
+            </select>
+            <button class="primary-button" type="submit">Hinzufügen</button>
+          </form>
+        </section>
+
+        <section class="material-grid" id="materialGrid" aria-live="polite"></section>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
