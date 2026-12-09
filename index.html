@@ -1,70 +1,246 @@
 <!doctype html>
 <html lang="de">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Klassenablage</title>
-    <link rel="stylesheet" href="styles.css">
-  </head>
-  <body>
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">Materialien und Lernaufgaben</p>
-        <h1>Klassenablage</h1>
-      </div>
-      <button class="primary-button" id="newTaskButton" type="button">Neue Aufgabe</button>
-    </header>
-
-    <main class="layout">
-      <aside class="class-panel" aria-label="Klassenauswahl">
-        <div class="panel-heading">
-          <h2>Klassen</h2>
-          <span id="classCount">20</span>
-        </div>
-        <nav class="class-list" id="classList"></nav>
-      </aside>
-
-      <section class="workspace">
-        <div class="workspace-header">
-          <div>
-            <p class="eyebrow">Ausgewählte Klasse</p>
-            <h2 id="activeClassTitle">5A</h2>
-          </div>
-          <div class="toolbar" role="group" aria-label="Ansicht wechseln">
-            <button class="tool-button active" type="button" data-filter="all">Alle</button>
-            <button class="tool-button" type="button" data-filter="worksheet">Arbeitsblätter</button>
-            <button class="tool-button" type="button" data-filter="task">Lernaufgaben</button>
-          </div>
-        </div>
-
-        <section class="upload-box" aria-labelledby="uploadTitle">
-          <div>
-            <h3 id="uploadTitle">Material ablegen</h3>
-            <p>Dateien werden in diesem Prototyp nur im Browser vorgemerkt.</p>
-          </div>
-          <label class="upload-button">
-            Datei auswählen
-            <input id="fileInput" type="file" multiple>
-          </label>
-        </section>
-
-        <section class="quick-entry" aria-labelledby="quickEntryTitle">
-          <h3 id="quickEntryTitle">Schnelle Lernaufgabe</h3>
-          <form id="taskForm">
-            <input id="taskTitle" type="text" placeholder="Titel, z. B. Brüche üben" required>
-            <select id="taskType" aria-label="Art der Ablage">
-              <option value="task">Lernaufgabe</option>
-              <option value="worksheet">Arbeitsblatt</option>
-              <option value="link">Link</option>
-            </select>
-            <button class="primary-button" type="submit">Hinzufügen</button>
-          </form>
-        </section>
-
-        <section class="material-grid" id="materialGrid" aria-live="polite"></section>
-      </section>
-    </main>
-
-    <script src="script.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153f36">
+<title>WeserWerk · Makerspace der WSV</title>
+<style>
+:root{color-scheme:light;--papier:#f7f5ec;--tinte:#182e25;--wald:#153f36;--kupfer:#9e4b22;--linie:#c8ccbc;--gelb:#f6bf72}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:var(--papier);color:var(--tinte);font:16px/1.55 "Avenir Next","Segoe UI",Arial,sans-serif}
+button,select{font:inherit}
+button,summary,select{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid #bc622e;outline-offset:5px}
+.wrap{width:min(1200px,91%);margin:auto}
+header{border-bottom:1px solid var(--linie)}
+.bar,.brand,nav,.actions,.sectionhead,.foot,.platefoot{display:flex;align-items:center}
+.bar{min-height:77px;justify-content:space-between;gap:24px}
+.brand{text-decoration:none;gap:10px;font-size:23px;font-weight:850;letter-spacing:-1.3px}
+.mark{display:grid;place-items:center;width:39px;height:39px;background:var(--wald);color:var(--gelb);border-radius:8px;font:bold italic 29px/1 Georgia,serif;box-shadow:inset 0 -3px 0 #092d25}
+nav{flex-wrap:wrap;gap:clamp(15px,3vw,38px)}
+nav a{font-size:.94rem;font-weight:650;text-decoration:none}
+nav a:hover,.textlink:hover{color:var(--kupfer);text-decoration:underline;text-underline-offset:5px}
+.hero{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(25px,5vw,84px);align-items:center;padding:clamp(42px,6.6vw,92px) 0}
+.label,.meta,.platefoot{font:600 .79rem/1.5 ui-monospace,"Courier New",monospace;letter-spacing:.07em;text-transform:uppercase}
+.label{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:var(--kupfer)}
+.label:before{content:"";width:31px;height:2px;background:currentColor}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(3.55rem,6.8vw,6.15rem);line-height:.98;letter-spacing:-.075em;font-weight:780}
+h1 em{display:block;color:var(--wald);font:italic 1.09em/.97 Georgia,"Times New Roman",serif;letter-spacing:-.077em}
+.intro{max-width:49ch;margin:26px 0;color:#415047;font-size:1.08rem}
+.actions{flex-wrap:wrap;gap:18px 22px}
+.primary,.demo button,.export{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:10px 19px;border:1px solid var(--wald);background:var(--wald);border-radius:6px;color:white;font-weight:700;text-decoration:none}
+.primary:hover,.demo button:hover{background:#245749}
+.textlink{font-weight:700;text-decoration:underline;text-decoration-color:#8f9e8d;text-underline-offset:5px}
+.plate{overflow:hidden;background:var(--wald);color:#e0e9ce;border-radius:12px;box-shadow:0 9px 0 -4px #dbe0cf}
+.plate canvas{width:100%;height:auto;display:block;aspect-ratio:500/315}
+.platefoot{border-top:1px solid #5a7663;justify-content:space-between;gap:10px;padding:11px 18px;color:#edebd1;letter-spacing:.045em}
+.platefoot span:last-child{color:#f6c885}
+section{scroll-margin:20px}
+.projects{border-top:1px solid var(--linie);padding:clamp(35px,4vw,58px) 0}
+.sectionhead{align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:24px}
+h2{font-size:clamp(2rem,4vw,3.55rem);line-height:1.04;letter-spacing:-.059em}
+.sectionhead p{max-width:38ch;color:#49584d}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.card{border:1px solid var(--linie);border-radius:9px;overflow:hidden;background:#fcfbf5}
+.card canvas{display:block;width:100%;height:auto;aspect-ratio:340/143;border-bottom:1px solid var(--linie)}
+.wood{background:#f0d7b6}.sensor{background:#dce7dc}.plot{background:#dfe3ed}
+.inside{padding:20px}
+.meta{color:#596359;letter-spacing:.025em;margin-bottom:7px}
+h3{font-size:1.36rem;line-height:1.18;letter-spacing:-.035em}
+.card p.desc{margin:9px 0 14px;color:#47544a}
+details{border-top:1px solid var(--linie)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;padding:12px 0 0;font-weight:730}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:1.35rem/1 monospace;color:var(--kupfer)}
+details[open] summary:after{content:"−"}
+.steps{margin-top:12px;font-size:.97rem}
+.steps ol{padding-left:1.3em;margin:10px 0 0}
+.steps li+li{margin-top:5px}
+.story{background:#e8eddf;border-block:1px solid #c6cfbe;padding:clamp(35px,5vw,68px) 0}
+.storygrid,.bookgrid{display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(28px,6vw,80px)}
+.storygrid>div>p:last-child,.bookgrid>div>p:last-child{margin-top:15px;max-width:44ch;color:#425147}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:minmax(106px,.46fr) 1fr;gap:15px;padding:14px 0;border-top:1px solid #abb8a5}
+.timeline li:first-child{padding-top:0;border-top:0}
+.timeline strong{font-size:.92rem;color:var(--wald)}
+.timeline b{display:block;letter-spacing:-.02em}
+.bookgrid{padding:clamp(35px,5vw,68px) 0}
+.demo{background:#fbfaf4;border:1px solid var(--linie);padding:20px;border-radius:9px;align-self:start}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:15px}
+.demo label{display:block;font-weight:680}
+.demo select{display:block;width:100%;padding:9px 6px;margin-top:5px;border:1px solid #8e9c8b;border-radius:4px;background:white;color:var(--tinte)}
+.result{margin-top:12px;color:var(--wald);font-weight:650}
+.result:empty{display:none}
+footer{background:var(--wald);color:#f5f2e4}
+.foot{justify-content:space-between;gap:16px;padding:23px 0;flex-wrap:wrap}
+.foot small{display:block;color:#d0dccb;font-size:.85rem}
+.export{min-height:40px;border-color:#aec2ab;background:transparent;color:inherit;font-size:.9rem}
+.export:hover{background:#254f44}
+.skip{position:absolute;top:-100px;left:8px;z-index:2;background:white;padding:8px}.skip:focus{top:8px}
+@media(max-width:850px){.hero{gap:24px}.cards{gap:12px}.inside{padding:15px}.sectionhead{align-items:flex-start;flex-direction:column;gap:10px}.sectionhead p{max-width:55ch}}
+@media(max-width:680px){.bar{min-height:65px;flex-wrap:wrap;gap:7px;padding:12px 0}.brand{font-size:21px}.mark{width:32px;height:32px;font-size:24px}nav{gap:15px}nav a{font-size:.86rem}.hero,.storygrid,.bookgrid{grid-template-columns:1fr}.hero{padding:34px 0;gap:26px}h1{font-size:clamp(3.65rem,13vw,5.25rem)}.intro{margin:17px 0}.cards{grid-template-columns:1fr;gap:17px}.card canvas{max-height:160px}.inside{padding:18px}.plate{width:min(100%,520px)}.label{margin-bottom:13px}.timeline li{grid-template-columns:103px 1fr}.foot{align-items:flex-start}}
+@media(max-width:380px){nav{width:100%}.fields{grid-template-columns:1fr}.platefoot{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="oben">
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header><div class="wrap bar">
+<a class="brand" href="#oben" aria-label="WeserWerk Startseite"><span class="mark" aria-hidden="true">W</span>WeserWerk</a>
+<nav aria-label="Hauptnavigation"><a href="#projekte">Projekte</a><a href="#chronik">Chronik</a><a href="#werkstattzeit">Werkstattzeit</a></nav>
+</div></header>
+<main id="inhalt">
+<div class="wrap hero">
+<div>
+<p class="label">Makerspace der WSV · Vlotho</p>
+<h1>Ideen auf die <em>Werkbank.</em></h1>
+<p class="intro">An der Weser-Sekundarschule Vlotho entsteht das <strong>WeserWerk</strong>. Hier planen Schülerinnen und Schüler ihre eigene Werkstatt mit. Was sich schon mit Papier, einem Thermometer und einer guten Frage bauen lässt, kannst du jetzt ausprobieren.</p>
+<div class="actions"><a class="primary" href="#projekte">Projekte entdecken</a><a class="textlink" href="#chronik">Den Aufbau verfolgen</a></div>
+</div>
+<figure class="plate">
+<canvas id="drucker" width="1000" height="630" role="img" aria-label="Technische Zeichnung eines 3D-Druckers. Von einer kupferfarbenen Rolle läuft Filament zum Druckkopf. Auf dem Druckbett wächst ein kleines Gefäß."></canvas>
+<figcaption class="platefoot"><span>Werkstattskizze</span><span>3D-Druck</span></figcaption>
+</figure>
+</div>
+<section class="projects wrap" id="projekte" aria-labelledby="projekttitel">
+<div class="sectionhead"><div><p class="label">Zum Ausprobieren</p><h2 id="projekttitel">Aus der Projektkiste</h2></div><p>Drei Beispielanleitungen für den Einstieg. Such dir eine aus und klapp sie auf.</p></div>
+<div class="cards">
+<article class="card">
+<canvas id="bruecke" class="wood" width="680" height="286" aria-hidden="true"></canvas>
+<div class="inside"><p class="meta">Konstruieren · ca. 10 Min.</p><h3>Eine Brücke aus Papier</h3><p class="desc">Wie trägt ein einziges Blatt einen Radiergummi über eine Lücke?</p>
+<details><summary>Anleitung öffnen</summary><div class="steps"><p><b>Du brauchst</b> ein A4-Blatt, zwei gleich hohe Bücher und einen Radiergummi.</p><ol><li>Lege die Bücher mit einer Handbreit Abstand nebeneinander. Lege das Blatt flach über die Lücke.</li><li>Setze den Radiergummi in die Mitte. Beobachte, wie weit das Papier nachgibt.</li><li>Falte das Blatt wie eine Ziehharmonika. Lege es so über die Lücke, dass die Falten von Buch zu Buch laufen. Teste erneut.</li></ol><p style="margin-top:10px"><b>Was passiert?</b> Die Falten geben dem Papier Höhe. Dadurch biegt es sich unter derselben Last weniger durch.</p></div></details>
+</div></article>
+<article class="card">
+<canvas id="messung" class="sensor" width="680" height="286" aria-hidden="true"></canvas>
+<div class="inside"><p class="meta">Umwelt messen · ca. 20 Min.</p><h3>Wie kühl ist der Schulhof?</h3><p class="desc">Vergleiche die Luft über Pflaster mit der Luft über einer Wiese.</p>
+<details><summary>Anleitung öffnen</summary><div class="steps"><p><b>Du brauchst</b> ein Thermometer, Papier und einen Stift.</p><ol><li>Suche eine gepflasterte und eine begrünte Stelle mit ähnlicher Sonneneinstrahlung.</li><li>Miss an beiden Orten in derselben Höhe. Halte den Fühler im Schatten und warte jeweils, bis sich der Wert kaum noch ändert.</li><li>Notiere Ort, Uhrzeit und Temperatur. Wo war es wärmer? Wiederhole die Messung und vergleiche.</li></ol><p style="margin-top:10px"><b>Werkstattidee</b> Skizziere eine Halterung, mit der der Fühler bei jeder Messung gleich hoch hängt.</p></div></details>
+</div></article>
+<article class="card">
+<canvas id="sticker" class="plot" width="680" height="286" aria-hidden="true"></canvas>
+<div class="inside"><p class="meta">Gestalten · ca. 15 Min.</p><h3>Ein Zeichen für die Werkstatt</h3><p class="desc">Entwirf einen Sticker, an dem alle die richtige Materialkiste erkennen.</p>
+<details><summary>Anleitung öffnen</summary><div class="steps"><p><b>Du brauchst</b> Papier, einen dunklen Stift und eine Schere.</p><ol><li>Such dir eine Kiste aus, etwa für Schrauben, Kabel oder Papier. Zeichne drei kleine Symbole für ihren Inhalt.</li><li>Zeig die Entwürfe jemandem, ohne das gesuchte Wort zu nennen. Welches Symbol lässt sich sofort erkennen?</li><li>Übertrage diesen Entwurf auf ein etwa fünf Zentimeter großes Stück Papier. Schneide die Außenform aus und teste sie an der Kiste.</li></ol><p style="margin-top:10px"><b>Für den Plotter</b> Hebe deine Vorlage auf. Aus ihrer Außenlinie kann später die Schnittlinie für Klebefolie werden.</p></div></details>
+</div></article>
+</div></section>
+<section class="story" id="chronik" aria-labelledby="chroniktitel"><div class="wrap storygrid">
+<div><p class="label">Aufbauchronik</p><h2 id="chroniktitel">Vom Computerraum<br>zur Werkstatt</h2><p>Wo soll die Werkbank stehen? Wohin mit den Materialkisten? Schon beim Aufbau sollen die Ideen der Schülerinnen und Schüler in die Raumplanung einfließen.</p></div>
+<ol class="timeline">
+<li><strong>Dez. 2026</strong><div><b>Das Raumkonzept liegt vor.</b>Geplant sind unter anderem zwölf PC-Plätze, eine zentrale Werkbankinsel und Platz für 3D-Druck.</div></li>
+<li><strong>Jan. 2027</strong><div><b>Den Raum vorbereiten.</b>Für Januar ist vorgesehen, den bisherigen Computerraum für den Aufbau vorzubereiten.</div></li>
+<li><strong>Ab Feb. 2027</strong><div><b>Die AG gestaltet mit.</b>Die Schülerinnen und Schüler sollen den Raum mitplanen und beim Aufbau mit anpacken.</div></li>
+<li><strong>2027/28</strong><div><b>Erste Projekte im Unterricht.</b>Sobald Raum und Ausstattung bereit sind, sollen Klassen die Werkstatt erproben.</div></li>
+</ol></div></section>
+<section class="wrap bookgrid" id="werkstattzeit" aria-labelledby="zeittitel">
+<div><p class="label">Buchungsvorschau</p><h2 id="zeittitel">Zeit an der Werkbank</h2><p>So könnte später eine Buchung aussehen. Wähle eine Station und ein Beispielfenster. Die Demo läuft ohne Namen und löst keine Reservierung aus.</p></div>
+<form class="demo" id="booking"><div class="fields">
+<label>Station<select id="station"><option>3D-Druck</option><option>Plotter</option><option>Werkbank</option></select></label>
+<label>Beispielfenster<select id="zeit"><option>Montag · 14–15 Uhr</option><option>Mittwoch · 14–15 Uhr</option></select></label>
+</div><button type="submit">Auswahl ausprobieren</button><p class="result" id="ergebnis" role="status"></p></form>
+</section>
+</main>
+<footer><div class="wrap foot"><div><strong>WeserWerk · Vlotho</strong><small>Webseitenentwurf · Dezember 2026</small></div><button class="export" id="download" type="button">Webseite als HTML herunterladen</button></div></footer>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const original='<!doctype html>\n'+document.documentElement.outerHTML;
+  const get=id=>document.getElementById(id);
+  get('booking').addEventListener('submit',event=>{
+    event.preventDefault();
+    get('ergebnis').textContent='Deine Beispielauswahl: '+get('station').value+' · '+get('zeit').value+'.';
+  });
+  get('booking').addEventListener('change',()=>{get('ergebnis').textContent=''});
+  get('download').addEventListener('click',()=>{
+    const url=URL.createObjectURL(new Blob([original],{type:'text/html;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='index.html';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+  });
+  function art(id,w,h,draw){
+    const c=get(id),g=c.getContext('2d');if(!g)return;
+    g.scale(c.width/w,c.height/h);g.lineJoin='round';g.lineCap='round';
+    function path(points,fill,stroke,width=1.5){
+      g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+      if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+      if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
+    }
+    function oval(x,y,rx,ry,fill,stroke,width=1.5){
+      g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);
+      if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke()}
+    }
+    draw(g,path,oval);
+  }
+  art('drucker',500,315,(g,path,oval)=>{
+    const ink='#cedeae',amber='#f5b96e',line=(p,c=ink,w=1.5)=>path(p,null,c,w),shape=(p,f)=>path(p,f,ink);
+    g.fillStyle='#153f36';g.fillRect(0,0,500,315);
+    for(let i=0;i<500;i+=20)line([[i,0],[i,315]],'#224a3e',.7);
+    for(let i=0;i<315;i+=20)line([[0,i],[500,i]],'#224a3e',.7);
+    g.save();g.translate(23,-17);g.scale(.94,.94);
+    function beam(x,y,w,h,d){
+      shape([[x,y],[x+w,y],[x+w+d,y-d],[x+d,y-d]],'#52756b');
+      shape([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],'#244d45');
+      shape([[x+w,y],[x+w+d,y-d],[x+w+d,y+h-d],[x+w,y+h]],'#153b35');
+    }
+    shape([[78,269],[265,314],[412,251],[224,212]],'#365d50');
+    shape([[78,269],[265,314],[265,328],[78,282]],'#173c35');
+    shape([[265,314],[412,251],[412,265],[265,328]],'#14352f');
+    beam(122,111,12,149,7);beam(336,92,12,157,7);
+    shape([[122,111],[336,92],[356,84],[139,103]],'#83a694');
+    shape([[122,111],[336,92],[336,106],[122,125]],'#355f52');
+    shape([[336,92],[356,84],[356,98],[336,106]],'#153b35');
+    shape([[105,255],[260,290],[379,241],[223,209]],'#688a71');
+    for(let i=1;i<9;i++){
+      const a=i/9;line([[105+155*a,255+35*a],[223+156*a,209+32*a]],'#456d5b',.8);
+      line([[105+118*a,255-46*a],[260+119*a,290-49*a]],'#456d5b',.8);
+    }
+    for(let j=0;j<20;j++){const f=j/19;oval(243,252-j*1.25,28+f*10,8+f*2,'#d9893f','#ffd88a',.9)}
+    oval(243,228,33,7,'#785937',amber,1);
+    shape([[128,163],[341,145],[341,153],[128,171]],'#52766a');line([[133,166],[337,149]],ink,1.3);
+    shape([[220,153],[240,143],[270,149],[249,160]],'#8da795');
+    shape([[220,153],[249,160],[249,187],[220,180]],'#50756b');
+    shape([[249,160],[270,149],[270,177],[249,187]],'#294d42');
+    oval(235,168,7,8,'#264e43',ink,1.2);
+    shape([[235,184],[249,187],[242,197]],amber);line([[242,198],[243,222]],amber,1.4);
+    line([[175,72],[183,54],[201,49],[219,53],[231,66],[237,87],[242,144]],amber,2);
+    oval(166,80,22,32,'#996638',amber);oval(156,82,22,32,'#d99b57',amber);
+    for(const s of [.78,.62,.48])oval(156,82,22*s,32*s,null,'#8e653f',1.2);
+    oval(156,82,5,8,'#274c41',amber);
+    g.restore();
+    g.font='12px ui-monospace, monospace';g.fillStyle='#f1d5a5';
+    g.fillText('Filament',18,37);line([[18,44],[83,44],[116,60],[139,60]],amber,.9);
+    g.fillText('Druckkopf',384,127);line([[384,134],[362,134],[332,155],[281,155]],amber,.9);
+  });
+  art('bruecke',340,143,(g,p)=>{
+    const edge='#614b34';
+    function book(x,y){p([[x,y],[x+54,y-13],[x+100,y-1],[x+46,y+13]],'#9e875a',edge);p([[x,y],[x+46,y+13],[x+46,y+27],[x,y+14]],'#e4cea3',edge);p([[x+46,y+13],[x+100,y-1],[x+100,y+12],[x+46,y+27]],'#c0ac7e',edge)}
+    book(23,88);book(211,77);
+    for(let i=0;i<8;i++){const x=66+i*5,y=77+i*2,dy=i%2?7:-4,next=i%2?-4:7;
+      p([[x,y+dy],[x+169,y-17+dy],[x+174,y-15+next],[x+5,y+2+next]],i%2?'#e7ac64':'#fff0c9',edge,1)}
+    p([[148,64],[169,59],[185,64],[164,70]],'#cf825a',edge);p([[148,64],[164,70],[164,78],[148,72]],'#ad6446',edge);p([[164,70],[185,64],[185,72],[164,78]],'#ba744d',edge);
+  });
+  art('messung',340,143,(g,p,o)=>{
+    const ink='#35574a';p([[38,104],[115,78],[173,94],[98,120]],'#afbaa5',ink);
+    for(let i=1;i<5;i++)p([[38+i*15,104-i*5],[98+i*15,120-i*5]],null,'#819382',1);
+    p([[167,98],[239,76],[302,91],[231,116]],'#90ac78',ink);
+    for(let i=0;i<19;i++){const x=191+(i*19)%86,y=94+(i*7)%11;p([[x-2,y-2],[x,y+1],[x+2,y-4]],null,ink,1)}
+    p([[146,83],[146,39],[151,31],[158,31],[164,38],[164,83]],'#f6f1d8',ink,2);
+    o(155,87,12,12,'#f6f1d8',ink,2);o(155,87,7,7,'#b7673d');p([[155,83],[155,55]],null,'#b7673d',5);
+    for(let i=0;i<5;i++)p([[160,43+i*7],[164,43+i*7]],null,ink,1);
+    o(232,40,12,12,'#e7b864',ink,1.4);
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;p([[232+Math.cos(a)*17,40+Math.sin(a)*17],[232+Math.cos(a)*21,40+Math.sin(a)*21]],null,ink,1)}
+  });
+  art('sticker',340,143,(g,p,o)=>{
+    const ink='#424e60';p([[80,35],[233,19],[269,101],[116,124]],'#bcc4d3',ink);
+    p([[73,30],[226,14],[262,96],[109,119]],'#f8f4de',ink);
+    g.save();g.translate(147,67);g.rotate(-.16);
+    p([[-28,-16],[28,-16],[32,-10],[32,15],[26,20],[-28,20],[-33,14],[-33,-11]],'#e0a56e',ink,1.7);
+    p([[-19,3],[13,3],[19,-3],[13,-7],[9,-3],[-19,-3]],'#f8edcc',ink,1.5);
+    for(let i=0;i<4;i++)p([[-15+i*4,-3],[-12+i*4,3]],null,ink,1);
+    g.restore();o(211,59,17,17,'#b0c5ae',ink,1.5);
+    p([[201,61],[209,67],[222,50]],null,ink,2.4);
+    p([[233,83],[273,47],[279,54],[239,90],[228,95]],'#d59b57',ink);p([[228,95],[231,88],[236,91]],ink,ink);
+  });
+});
+</script>
+</body>
 </html>
