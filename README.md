@@ -1,8 +1,7 @@
-# Klassenablage
+# WeserWerk
 
-Ein erster Prototyp fuer eine einfache Material- und Aufgabenablage fuer Klassen.
+Der Makerspace der Weser-Sekundarschule Vlotho. Dieser Webseitenprototyp enthält drei Projektanleitungen, eine Chronik des geplanten Aufbaus und eine Buchungsdemo ohne Datenerfassung.
 
-## Start
+[WeserWerk-Webseite öffnen](https://ri32mavi.github.io/test-website/)
 
-Die Website besteht aus statischen Dateien. Zum Ausprobieren einfach `index.html`
-im Browser oeffnen.
+Die gesamte Seite liegt in `index.html` und lässt sich auch lokal im Browser öffnen.
